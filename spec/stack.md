@@ -50,7 +50,7 @@ Frontend: carpeta `Today.Web/` (React + TypeScript, Vite, Tailwind CSS v4, React
 | Autenticación | JWT propio emitido por la API, con hash BCrypt (BCrypt.Net-Next) | feature_001 |
 | Acceso con Google | Fuera del MVP; se añade después sin reescribir la auth | feature_001 |
 | Proveedor de correo para recuperación | SMTP propio con MailKit; servidor configurable por entorno | feature_001 |
-| Moneda de la tienda | Una moneda por tienda (MXN, COP, ARS, USD, PEN). Cambiable sólo mientras la tienda no tenga pedidos; con el primer pedido queda fijada | feature_002 |
+| Moneda de la tienda | Una moneda por tienda (L, MXN, USD). Cambiable sólo mientras la tienda no tenga pedidos; con el primer pedido queda fijada | feature_002 |
 | Rubro de la tienda | Texto libre opcional (hasta 80 caracteres); sin lista fija en el MVP | feature_002 |
 
 ## Decisiones pendientes

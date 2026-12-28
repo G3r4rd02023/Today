@@ -50,9 +50,14 @@ public class Tienda
 
     public void ActualizarDatos(string? nombre, string? telefonoWhatsapp, string? rubro)
     {
-        Nombre = ValidarNombre(nombre);
-        TelefonoWhatsapp = Telefono.Crear(telefonoWhatsapp);
-        Rubro = ValidarRubro(rubro);
+        // Se valida todo antes de asignar para no dejar la entidad a medio actualizar si algo falla.
+        var nombreValidado = ValidarNombre(nombre);
+        var telefonoValidado = Telefono.Crear(telefonoWhatsapp);
+        var rubroValidado = ValidarRubro(rubro);
+
+        Nombre = nombreValidado;
+        TelefonoWhatsapp = telefonoValidado;
+        Rubro = rubroValidado;
     }
 
     // La regla de "no cambiar la moneda con pedidos existentes" se aplica en el caso de uso,

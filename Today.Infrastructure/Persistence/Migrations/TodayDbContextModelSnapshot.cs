@@ -17,7 +17,7 @@ partial class TodayDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228192452_InicialUsuarios";
+    public override string LastMigrationId => "20261228214752_Tiendas";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -27,6 +27,48 @@ partial class TodayDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+        modelBuilder.Entity("Today.Domain.Tiendas.Tienda", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Moneda")
+                    .IsRequired()
+                    .HasMaxLength(3)
+                    .HasColumnType("nvarchar(3)");
+
+                b.Property<string>("Nombre")
+                    .IsRequired()
+                    .HasMaxLength(80)
+                    .HasColumnType("nvarchar(80)");
+
+                b.Property<string>("Rubro")
+                    .HasMaxLength(80)
+                    .HasColumnType("nvarchar(80)");
+
+                b.Property<Guid>("UsuarioId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.ComplexProperty(typeof(Dictionary<string, object>), "TelefonoWhatsapp", "Today.Domain.Tiendas.Tienda.TelefonoWhatsapp#Telefono", b1 =>
+                    {
+                        b1.IsRequired();
+
+                        b1.Property<string>("Valor")
+                            .IsRequired()
+                            .HasMaxLength(15)
+                            .HasColumnType("nvarchar(15)")
+                            .HasColumnName("TelefonoWhatsapp");
+                    });
+
+                b.HasKey("Id");
+
+                b.HasIndex("UsuarioId")
+                    .IsUnique();
+
+                b.ToTable("Tiendas");
+            });
 
         modelBuilder.Entity("Today.Domain.Usuarios.TokenRecuperacion", b =>
             {
@@ -94,6 +136,15 @@ partial class TodayDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Usuarios");
+            });
+
+        modelBuilder.Entity("Today.Domain.Tiendas.Tienda", b =>
+            {
+                b.HasOne("Today.Domain.Usuarios.Usuario", null)
+                    .WithOne()
+                    .HasForeignKey("Today.Domain.Tiendas.Tienda", "UsuarioId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("Today.Domain.Usuarios.TokenRecuperacion", b =>

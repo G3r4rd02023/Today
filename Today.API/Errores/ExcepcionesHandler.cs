@@ -14,6 +14,7 @@ public sealed class ExcepcionesHandler : IExceptionHandler
             DominioException => (StatusCodes.Status400BadRequest, "Solicitud no válida."),
             TokenInvalidoException => (StatusCodes.Status400BadRequest, "Enlace no válido."),
             ConflictoException => (StatusCodes.Status409Conflict, "Conflicto con un recurso existente."),
+            NoEncontradoException => (StatusCodes.Status404NotFound, "Recurso no encontrado."),
             CredencialesInvalidasException => (StatusCodes.Status401Unauthorized, "No autorizado."),
             _ => (0, string.Empty),
         };

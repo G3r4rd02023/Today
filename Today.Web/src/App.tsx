@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 import { RutaProtegida } from './auth/RutaProtegida'
 import { AppLayout } from './components/AppLayout'
 import { CobrosPage } from './pages/CobrosPage'
+import { ConfiguracionPage } from './pages/ConfiguracionPage'
 import { HoyPage } from './pages/HoyPage'
 import { IniciarSesionPage } from './pages/IniciarSesionPage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -12,6 +13,8 @@ import { PedidosPage } from './pages/PedidosPage'
 import { RecuperarPage } from './pages/RecuperarPage'
 import { RegistroPage } from './pages/RegistroPage'
 import { RestablecerPage } from './pages/RestablecerPage'
+import { RutaConTienda, RutaSinTienda } from './tienda/GuardiasTienda'
+import { TiendaProvider } from './tienda/TiendaProvider'
 
 function App() {
   return (
@@ -21,13 +24,20 @@ function App() {
       <Route path="/recuperar" element={<RecuperarPage />} />
       <Route path="/restablecer" element={<RestablecerPage />} />
       <Route element={<RutaProtegida />}>
-        <Route path="/onboarding" element={<OnboardingPage />} />
-        <Route element={<AppLayout />}>
-          <Route index element={<HoyPage />} />
-          <Route path="/pedidos" element={<PedidosPage />} />
-          <Route path="/pedidos/nuevo" element={<NuevoPedidoPage />} />
-          <Route path="/pedidos/:id" element={<PedidoDetallePage />} />
-          <Route path="/cobros" element={<CobrosPage />} />
+        <Route element={<TiendaProvider />}>
+          <Route element={<RutaSinTienda />}>
+            <Route path="/onboarding" element={<OnboardingPage />} />
+          </Route>
+          <Route element={<RutaConTienda />}>
+            <Route element={<AppLayout />}>
+              <Route index element={<HoyPage />} />
+              <Route path="/pedidos" element={<PedidosPage />} />
+              <Route path="/pedidos/nuevo" element={<NuevoPedidoPage />} />
+              <Route path="/pedidos/:id" element={<PedidoDetallePage />} />
+              <Route path="/cobros" element={<CobrosPage />} />
+              <Route path="/configuracion" element={<ConfiguracionPage />} />
+            </Route>
+          </Route>
         </Route>
       </Route>
       <Route path="*" element={<NotFoundPage />} />

@@ -3,6 +3,9 @@ using Today.Application.Auth.IniciarSesion;
 using Today.Application.Auth.RegistrarUsuario;
 using Today.Application.Auth.RestablecerContrasena;
 using Today.Application.Auth.SolicitarRecuperacion;
+using Today.Application.Tiendas.ActualizarTienda;
+using Today.Application.Tiendas.CrearTienda;
+using Today.Application.Tiendas.ObtenerTienda;
 
 namespace Today.Application;
 
@@ -14,6 +17,9 @@ public static class DependencyInjection
         services.AddScoped<IniciarSesionCasoDeUso>();
         services.AddScoped<SolicitarRecuperacionCasoDeUso>();
         services.AddScoped<RestablecerContrasenaCasoDeUso>();
+        services.AddScoped<CrearTiendaCasoDeUso>();
+        services.AddScoped<ObtenerTiendaCasoDeUso>();
+        services.AddScoped<ActualizarTiendaCasoDeUso>();
 
         return services;
     }
