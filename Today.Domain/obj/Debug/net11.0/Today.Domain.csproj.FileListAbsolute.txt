@@ -1,0 +1,12 @@
+C:\Users\glanz\Today\Today.Domain\bin\Debug\net11.0\Today.Domain.deps.json
+C:\Users\glanz\Today\Today.Domain\bin\Debug\net11.0\Today.Domain.dll
+C:\Users\glanz\Today\Today.Domain\bin\Debug\net11.0\Today.Domain.pdb
+C:\Users\glanz\Today\Today.Domain\obj\Debug\net11.0\Today.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\glanz\Today\Today.Domain\obj\Debug\net11.0\Today.Domain.AssemblyInfoInputs.cache
+C:\Users\glanz\Today\Today.Domain\obj\Debug\net11.0\Today.Domain.AssemblyInfo.cs
+C:\Users\glanz\Today\Today.Domain\obj\Debug\net11.0\Today.Domain.csproj.CoreCompileInputs.cache
+C:\Users\glanz\Today\Today.Domain\obj\Debug\net11.0\Today.Domain.dll
+C:\Users\glanz\Today\Today.Domain\obj\Debug\net11.0\refint\Today.Domain.dll
+C:\Users\glanz\Today\Today.Domain\obj\Debug\net11.0\Today.Domain.pdb
+C:\Users\glanz\Today\Today.Domain\obj\Debug\net11.0\ref\Today.Domain.dll
+C:\Users\glanz\Today\Today.Domain\obj\Debug\net11.0\Today.Do.0E766797.Up2Date

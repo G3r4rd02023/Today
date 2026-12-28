@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Today.Domain/Today.Domain.csproj" />
+  <Project Path="Today.Infrastructure/Today.Infrastructure.csproj" />
+  <Project Path="Today.Application/Today.Application.csproj" />
+  <Project Path="Today.API/Today.API.csproj" />
+</Solution>
