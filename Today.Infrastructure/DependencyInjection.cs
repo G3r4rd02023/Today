@@ -21,6 +21,7 @@ public static class DependencyInjection
         services.AddScoped<IUsuarioRepository, UsuarioRepository>();
         services.AddScoped<ITokenRecuperacionRepository, TokenRecuperacionRepository>();
         services.AddScoped<ITiendaRepository, TiendaRepository>();
+        services.AddScoped<IPedidoRepository, PedidoRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         services.AddSingleton<IHasher, BcryptHasher>();

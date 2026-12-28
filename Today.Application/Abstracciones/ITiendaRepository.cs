@@ -8,7 +8,7 @@ public interface ITiendaRepository
 
     Task<bool> ExistePorUsuarioIdAsync(Guid usuarioId, CancellationToken ct);
 
-    // Hasta que exista la tabla de pedidos (feature_003) la implementación devuelve false.
+    // Incluye los pedidos con borrado lógico: sus montos siguen registrados en la moneda original.
     Task<bool> TienePedidosAsync(Guid tiendaId, CancellationToken ct);
 
     Task AgregarAsync(Tienda tienda, CancellationToken ct);

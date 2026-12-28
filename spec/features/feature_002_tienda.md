@@ -19,7 +19,7 @@ Tras el primer registro, guiar al usuario para crear su negocio con los datos m�
   - `Moneda` es un enum cerrado con los valores `L`, `MXN` y `USD` (decisión actualizada); se valida con `Enum.IsDefined` y los valores viajan tal cual en la API y en la base de datos.
   - El rubro es texto libre opcional (hasta 80 caracteres); no hay lista fija en el MVP.
   - La moneda se fija al crear la tienda. Se puede cambiar desde Configuración sólo mientras la tienda no tenga pedidos; con el primer pedido queda fijada (los montos guardados no se convierten). Intentar cambiarla con pedidos existentes responde 409.
-  - `ITiendaRepository`: `ObtenerPorUsuarioIdAsync`, `ExistePorUsuarioIdAsync`, `TienePedidosAsync` y `AgregarAsync`. `TienePedidosAsync` devuelve `false` hasta que exista la tabla de pedidos (feature_003).
+  - `ITiendaRepository`: `ObtenerPorUsuarioIdAsync`, `ExistePorUsuarioIdAsync`, `TienePedidosAsync` y `AgregarAsync`. `TienePedidosAsync` consulta la tabla `Pedidos` (feature_003) y cuenta también los pedidos con borrado lógico, porque sus montos siguen en la moneda original.
   - Los casos de uso reciben `usuarioId` como parámetro aparte de la solicitud; la solicitud es el cuerpo JSON y nunca incluye `usuarioId`.
   - `CrearTienda` lanza `ConflictoException` (409) si el usuario ya tiene tienda. `ObtenerTienda` y `ActualizarTienda` lanzan `NoEncontradoException` (404) si no la tiene; el handler de la API mapea esa excepción a 404.
   - La moneda se acepta sólo con el código ISO exacto en mayúsculas; valores numéricos o combinaciones que `Enum.TryParse` admitiría se rechazan con 400.
@@ -49,7 +49,7 @@ Tras el primer registro, guiar al usuario para crear su negocio con los datos m�
 - [x] El formulario exige nombre, teléfono y moneda; muestra errores en español junto al campo.
 - [x] El teléfono guardado contiene sólo dígitos con código de país.
 - [x] La moneda sólo admite L, MXN o USD.
-- [ ] La moneda no se puede cambiar una vez que la tienda tiene pedidos (responde 409). *(Parcial: ver sección 6.)*
+- [x] La moneda no se puede cambiar una vez que la tienda tiene pedidos (responde 409).
 - [x] Al completar el onboarding, el usuario llega al panel principal con su tienda configurada.
 - [x] Desde Configuración se pueden editar los datos de la tienda y el cambio se refleja de inmediato.
 - [x] No es posible crear una segunda tienda para el mismo usuario (responde 409).
@@ -63,7 +63,7 @@ Tras el primer registro, guiar al usuario para crear su negocio con los datos m�
 
 ## 6. Verificación (última revisión)
 
-Resultado: **8 de 9 criterios cumplidos**. Queda uno parcial, pendiente de feature_003.
+Resultado: **9 de 9 criterios cumplidos** (el criterio 5 se cerró con la tabla `Pedidos` de feature_003).
 
 | # | Criterio | Estado | Evidencia |
 |---|---|---|---|
@@ -71,14 +71,14 @@ Resultado: **8 de 9 criterios cumplidos**. Queda uno parcial, pendiente de featu
 | 2 | El formulario exige nombre, teléfono y moneda con errores en español junto al campo | Cumplido | Prueba en navegador: envío vacío muestra "Escribe entre 2 y 80 caracteres.", "El teléfono es obligatorio." y "Elige una moneda."; teléfono inválido muestra el error de formato. |
 | 3 | El teléfono guardado contiene sólo dígitos con código de país | Cumplido | Prueba en navegador: `+52 55 1234 5678` se guarda y se relee como `525512345678`. `TelefonoTests`, `CrearTiendaCasoDeUsoTests`, API `Crear_tienda_devuelve_201_con_los_datos_normalizados_y_los_persiste`. |
 | 4 | La moneda sólo admite L, MXN o USD | Cumplido | `Moneda` cerrado y `MonedaParser`; `CrearTiendaCasoDeUsoTests` y `ActualizarTiendaCasoDeUsoTests` (válidas e inválidas); API `Crear_acepta_las_monedas_permitidas` y `Crear_con_datos_invalidos_devuelve_400_sin_guardar`; el select del frontend sólo ofrece las tres. |
-| 5 | La moneda no se puede cambiar con pedidos (responde 409) | **Parcial** | Regla y conflicto cubiertos en `ActualizarTiendaCasoDeUsoTests` con el fake de pedidos, y `ExcepcionesHandler` mapea `ConflictoException` a 409. **Pendiente:** `TiendaRepository.TienePedidosAsync` devuelve `false` con un TODO hasta que feature_003 cree la tabla de pedidos, así que el 409 todavía no puede dispararse contra la API/SQLite; falta la prueba de integración. |
+| 5 | La moneda no se puede cambiar con pedidos (responde 409) | Cumplido | `ActualizarTiendaCasoDeUsoTests` con el fake de pedidos; `TiendaRepository.TienePedidosAsync` consulta `Pedidos` (incluidos los eliminados) y `TiendaRepositoryTests`; API `No_permite_cambiar_la_moneda_cuando_la_tienda_ya_tiene_pedidos` (409 con pedido activo y eliminado, sin mutar) y `Con_pedidos_permite_editar_otros_datos_si_la_moneda_no_cambia` (200). |
 | 6 | Al completar el onboarding llega al panel principal con su tienda configurada | Cumplido | Prueba en navegador: al crear la tienda navega a `/` y la cabecera muestra "Tienda Prueba". |
 | 7 | Desde Configuración se editan los datos y el cambio se refleja de inmediato | Cumplido | Prueba en navegador: guardar muestra "Cambios guardados.", actualiza cabecera y valores del formulario, y persiste tras recargar. API `Actualizar_tienda_devuelve_200_y_persiste_los_cambios`. |
 | 8 | No es posible crear una segunda tienda para el mismo usuario (responde 409) | Cumplido | `No_permite_una_segunda_tienda_para_el_mismo_usuario`; API `Crear_una_segunda_tienda_devuelve_409_y_conserva_la_primera` (409, mensaje y una sola fila en la base). |
 | 9 | Un usuario no puede leer ni editar la tienda de otro usuario | Cumplido | `ObtenerTiendaCasoDeUsoTests`, `ActualizarTiendaCasoDeUsoTests`; API `Cada_usuario_solo_ve_y_edita_su_propia_tienda` y `La_api_ignora_un_usuarioId_enviado_en_el_cuerpo`. |
 
-### Pendiente para cerrar la feature
-- **Criterio 5:** en feature_003, implementar `TiendaRepository.TienePedidosAsync` contra la tabla `Pedidos` (sustituir el TODO) y añadir una prueba de integración que confirme el 409 al cambiar la moneda con pedidos existentes y el 200 al editar otros datos manteniendo la moneda.
+### Cierre del criterio 5 (feature_003)
+- `TiendaRepository.TienePedidosAsync` consulta `contexto.Pedidos.AnyAsync(p => p.TiendaId == tiendaId)` sin filtrar eliminados; se añadieron `TiendaRepositoryTests` (sin pedidos, sólo de la tienda, y con pedidos eliminados) y las dos pruebas de API citadas en la tabla.
 
 ## 7. Cobertura de pruebas (paso 7)
 - `Today.Domain.Tests` (nuevo proyecto, 44 pruebas):
@@ -90,4 +90,4 @@ Resultado: **8 de 9 criterios cumplidos**. Queda uno parcial, pendiente de featu
   - `ActualizarTiendaCasoDeUsoTests`: actualización y normalización; quitar rubro; cambio de moneda sin pedidos; **cambio de moneda con pedidos → `ConflictoException` (409)** sin mutar la tienda ni guardar; editar otros datos con pedidos y la misma moneda sí se permite; 404 sin tienda; aislamiento entre usuarios; moneda inválida y datos inválidos no mutan ni guardan.
 - `Today.API.Tests/TiendasEndpointsTests.cs` (26 pruebas nuevas, `WebApplicationFactory` + SQLite en memoria):
   - 401 sin token y con token inválido; 404 con motivo al consultar/actualizar sin tienda; 201 con datos normalizados y persistidos; monedas permitidas; **segunda tienda → 409** conservando la primera y con una sola fila en la base; 400 con motivo en nombre, moneda (`EUR`, `1`, `mxn`, vacía), teléfono y rubro, sin guardar; 200 al actualizar y persistencia; 400 al actualizar sin modificar la tienda; aislamiento entre dos usuarios (no ven ni editan la del otro y cada uno crea la suya); `usuarioId` enviado en el cuerpo se ignora.
-- El 409 por cambio de moneda con pedidos está cubierto en Application con el fake; en API/SQLite todavía no puede dispararse porque `TiendaRepository.TienePedidosAsync` devuelve `false` hasta que feature_003 cree la tabla de pedidos. Al implementar feature_003 habrá que reemplazar el TODO del repositorio y añadir la prueba de integración correspondiente.
+- El 409 por cambio de moneda con pedidos quedó cubierto también en API/SQLite desde feature_003 (`No_permite_cambiar_la_moneda_cuando_la_tienda_ya_tiene_pedidos` y `TiendaRepositoryTests`).

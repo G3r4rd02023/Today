@@ -8,7 +8,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+// Un campo ausente lo rechaza el dominio con un mensaje en español, no la validación automática en inglés.
+builder.Services.AddControllers(opciones =>
+{
+    opciones.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+});
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ExcepcionesHandler>();

@@ -17,7 +17,7 @@ partial class TodayDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228214752_Tiendas";
+    public override string LastMigrationId => "20261228230821_Pedidos";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -27,6 +27,102 @@ partial class TodayDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+        modelBuilder.Entity("Today.Domain.Pedidos.HistorialEstadoPedido", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("EstadoAnterior")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("nvarchar(10)");
+
+                b.Property<string>("EstadoNuevo")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("nvarchar(10)");
+
+                b.Property<DateTime>("Fecha")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("PedidoId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PedidoId", "Fecha");
+
+                b.ToTable("HistorialesEstadoPedido");
+            });
+
+        modelBuilder.Entity("Today.Domain.Pedidos.Pedido", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ClienteNombre")
+                    .IsRequired()
+                    .HasMaxLength(80)
+                    .HasColumnType("nvarchar(80)");
+
+                b.Property<DateTime>("CreadoEn")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime?>("EliminadoEn")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Estado")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("nvarchar(10)");
+
+                b.Property<DateOnly>("FechaEntrega")
+                    .HasColumnType("date");
+
+                b.Property<decimal>("Monto")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<string>("Notas")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<string>("Origen")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("nvarchar(10)");
+
+                b.Property<Guid>("TiendaId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Telefono", "Today.Domain.Pedidos.Pedido.Telefono#Telefono", b1 =>
+                    {
+                        b1.IsRequired();
+
+                        b1.Property<string>("Valor")
+                            .IsRequired()
+                            .HasMaxLength(15)
+                            .HasColumnType("nvarchar(15)")
+                            .HasColumnName("Telefono");
+                    });
+
+                b.HasKey("Id");
+
+                b.HasIndex("TiendaId", "ClienteNombre");
+
+                b.HasIndex("TiendaId", "CreadoEn");
+
+                b.HasIndex("TiendaId", "Estado");
+
+                b.HasIndex("TiendaId", "FechaEntrega");
+
+                b.HasIndex("TiendaId", "Telefono.Valor");
+
+                b.ToTable("Pedidos");
+            });
 
         modelBuilder.Entity("Today.Domain.Tiendas.Tienda", b =>
             {
@@ -136,6 +232,24 @@ partial class TodayDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Usuarios");
+            });
+
+        modelBuilder.Entity("Today.Domain.Pedidos.HistorialEstadoPedido", b =>
+            {
+                b.HasOne("Today.Domain.Pedidos.Pedido", null)
+                    .WithMany()
+                    .HasForeignKey("PedidoId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Today.Domain.Pedidos.Pedido", b =>
+            {
+                b.HasOne("Today.Domain.Tiendas.Tienda", null)
+                    .WithMany()
+                    .HasForeignKey("TiendaId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("Today.Domain.Tiendas.Tienda", b =>

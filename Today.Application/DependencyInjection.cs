@@ -3,6 +3,12 @@ using Today.Application.Auth.IniciarSesion;
 using Today.Application.Auth.RegistrarUsuario;
 using Today.Application.Auth.RestablecerContrasena;
 using Today.Application.Auth.SolicitarRecuperacion;
+using Today.Application.Pedidos.ActualizarPedido;
+using Today.Application.Pedidos.CambiarEstadoPedido;
+using Today.Application.Pedidos.CrearPedido;
+using Today.Application.Pedidos.EliminarPedido;
+using Today.Application.Pedidos.ListarPedidos;
+using Today.Application.Pedidos.ObtenerPedido;
 using Today.Application.Tiendas.ActualizarTienda;
 using Today.Application.Tiendas.CrearTienda;
 using Today.Application.Tiendas.ObtenerTienda;
@@ -20,6 +26,12 @@ public static class DependencyInjection
         services.AddScoped<CrearTiendaCasoDeUso>();
         services.AddScoped<ObtenerTiendaCasoDeUso>();
         services.AddScoped<ActualizarTiendaCasoDeUso>();
+        services.AddScoped<CrearPedidoCasoDeUso>();
+        services.AddScoped<ObtenerPedidoCasoDeUso>();
+        services.AddScoped<ListarPedidosCasoDeUso>();
+        services.AddScoped<ActualizarPedidoCasoDeUso>();
+        services.AddScoped<CambiarEstadoPedidoCasoDeUso>();
+        services.AddScoped<EliminarPedidoCasoDeUso>();
 
         return services;
     }

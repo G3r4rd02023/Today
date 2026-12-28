@@ -12,9 +12,9 @@ public sealed class TiendaRepository(TodayDbContext contexto) : ITiendaRepositor
     public Task<bool> ExistePorUsuarioIdAsync(Guid usuarioId, CancellationToken ct) =>
         contexto.Tiendas.AnyAsync(t => t.UsuarioId == usuarioId, ct);
 
-    // TODO(feature_003): consultar la tabla de pedidos cuando exista.
+    // Cuenta también los pedidos con borrado lógico: sus montos siguen en la moneda original.
     public Task<bool> TienePedidosAsync(Guid tiendaId, CancellationToken ct) =>
-        Task.FromResult(false);
+        contexto.Pedidos.AnyAsync(p => p.TiendaId == tiendaId, ct);
 
     public async Task AgregarAsync(Tienda tienda, CancellationToken ct)
     {

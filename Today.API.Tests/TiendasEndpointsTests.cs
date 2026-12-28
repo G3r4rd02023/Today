@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Today.Domain.Pedidos;
 using Today.Infrastructure.Persistence;
 
 namespace Today.API.Tests;
@@ -61,6 +62,28 @@ public class TiendasEndpointsTests
         using var scope = factory.Services.CreateScope();
         var contexto = scope.ServiceProvider.GetRequiredService<TodayDbContext>();
         return await contexto.Tiendas.CountAsync();
+    }
+
+    private static async Task SembrarPedidoAsync(ApiFactory factory, Guid tiendaId, bool eliminado = false)
+    {
+        using var scope = factory.Services.CreateScope();
+        var contexto = scope.ServiceProvider.GetRequiredService<TodayDbContext>();
+        var pedido = Pedido.Crear(
+            tiendaId,
+            "María López",
+            "+52 55 1234 5678",
+            250.50m,
+            EstadoPedido.Pendiente,
+            new DateOnly(2026, 12, 30),
+            null,
+            OrigenPedido.Manual,
+            new DateTimeOffset(2026, 12, 28, 12, 0, 0, TimeSpan.Zero));
+        if (eliminado)
+        {
+            pedido.Eliminar(new DateTimeOffset(2026, 12, 28, 13, 0, 0, TimeSpan.Zero));
+        }
+        contexto.Pedidos.Add(pedido);
+        await contexto.SaveChangesAsync();
     }
 
     [Fact]
@@ -207,6 +230,48 @@ public class TiendasEndpointsTests
         Assert.Equal("USD", actualizada.Moneda);
         Assert.Equal("15551234567", actualizada.TelefonoWhatsapp);
         Assert.Null(actualizada.Rubro);
+        Assert.Equal(actualizada, await ObtenerMiaAsync(cliente));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task No_permite_cambiar_la_moneda_cuando_la_tienda_ya_tiene_pedidos(bool pedidoEliminado)
+    {
+        using var factory = new ApiFactory();
+        var cliente = await RegistrarseAsync(factory, "ana@ejemplo.com");
+        var creada = await CrearTiendaAsync(cliente);
+        await SembrarPedidoAsync(factory, creada.Id, eliminado: pedidoEliminado);
+
+        var respuesta = await cliente.PutAsJsonAsync(
+            "/api/tiendas/mia",
+            new { nombre = "Luna Nueva", moneda = "USD", telefonoWhatsapp = "+52 55 1234 5678", rubro = "Ropa" });
+
+        Assert.Equal(HttpStatusCode.Conflict, respuesta.StatusCode);
+        Assert.Equal(
+            "No puedes cambiar la moneda porque la tienda ya tiene pedidos.",
+            await DetalleAsync(respuesta));
+        Assert.Equal(creada, await ObtenerMiaAsync(cliente));
+    }
+
+    [Fact]
+    public async Task Con_pedidos_permite_editar_otros_datos_si_la_moneda_no_cambia()
+    {
+        using var factory = new ApiFactory();
+        var cliente = await RegistrarseAsync(factory, "ana@ejemplo.com");
+        var creada = await CrearTiendaAsync(cliente);
+        await SembrarPedidoAsync(factory, creada.Id);
+
+        var respuesta = await cliente.PutAsJsonAsync(
+            "/api/tiendas/mia",
+            new { nombre = "Luna Nueva", moneda = "MXN", telefonoWhatsapp = "+52 55 1234 5678", rubro = "Ropa" });
+
+        Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
+        var actualizada = await respuesta.Content.ReadFromJsonAsync<TiendaDto>();
+        Assert.NotNull(actualizada);
+        Assert.Equal(creada.Id, actualizada.Id);
+        Assert.Equal("Luna Nueva", actualizada.Nombre);
+        Assert.Equal("MXN", actualizada.Moneda);
         Assert.Equal(actualizada, await ObtenerMiaAsync(cliente));
     }
 
