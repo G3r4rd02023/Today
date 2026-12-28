@@ -1,3 +1,5 @@
+import { borrarSesion, leerSesion } from './sesion'
+
 export class ApiError extends Error {
   status: number
 
@@ -7,23 +9,49 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(`/api${path}`, {
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...init.headers,
-    },
-  })
-
-  if (!response.ok) {
-    const texto = await response.text()
-    throw new ApiError(response.status, texto || response.statusText)
+export function mensajeDeError(error: unknown): string {
+  if (error instanceof ApiError) {
+    return error.message
   }
 
-  if (response.status === 204) {
+  return 'No se pudo conectar con el servidor. Inténtalo de nuevo.'
+}
+
+export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const sesion = leerSesion()
+  const headers = new Headers(init.headers)
+
+  headers.set('Content-Type', 'application/json')
+
+  if (sesion) {
+    headers.set('Authorization', `Bearer ${sesion.token}`)
+  }
+
+  const response = await fetch(`/api${path}`, { ...init, headers })
+
+  if (!response.ok) {
+    if (response.status === 401 && sesion) {
+      borrarSesion()
+      window.location.assign('/login')
+    }
+
+    throw new ApiError(response.status, await leerMensajeDeRespuesta(response))
+  }
+
+  const texto = await response.text()
+
+  if (!texto) {
     return undefined as T
   }
 
-  return (await response.json()) as T
+  return JSON.parse(texto) as T
+}
+
+async function leerMensajeDeRespuesta(response: Response): Promise<string> {
+  try {
+    const cuerpo = (await response.json()) as { detail?: string; title?: string }
+    return cuerpo.detail ?? cuerpo.title ?? response.statusText
+  } catch {
+    return response.statusText || 'Error inesperado.'
+  }
 }

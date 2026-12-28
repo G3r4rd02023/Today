@@ -1,4 +1,5 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useAuth } from '../auth/useAuth'
 
 const navItems = [
   { to: '/', label: 'Hoy', end: true },
@@ -7,10 +8,29 @@ const navItems = [
 ]
 
 export function AppLayout() {
+  const { sesion, cerrar } = useAuth()
+  const navigate = useNavigate()
+
+  function salir() {
+    cerrar()
+    navigate('/login', { replace: true })
+  }
+
   return (
     <div className="mx-auto flex min-h-svh max-w-5xl flex-col bg-white shadow-sm md:border-x md:border-slate-200">
-      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white px-4 py-3">
+      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3">
         <h1 className="text-lg font-semibold text-slate-900">Today</h1>
+
+        <div className="flex items-center gap-3">
+          <span className="hidden text-sm text-slate-500 sm:inline">{sesion?.nombre}</span>
+          <button
+            type="button"
+            onClick={salir}
+            className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+          >
+            Salir
+          </button>
+        </div>
       </header>
 
       <main className="flex-1 p-4 pb-24 md:pb-6">
