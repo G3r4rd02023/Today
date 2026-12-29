@@ -51,6 +51,12 @@ public sealed class FakeUnitOfWork : IUnitOfWork
 public sealed class FakeReloj : IReloj
 {
     public DateTimeOffset Ahora { get; set; } = new(2026, 12, 28, 12, 0, 0, TimeSpan.Zero);
+
+    public DateOnly ObtenerFechaLocal(string zonaHorariaId)
+    {
+        var zona = TimeZoneInfo.FindSystemTimeZoneById(zonaHorariaId);
+        return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(Ahora, zona).DateTime);
+    }
 }
 
 // Hash reversible solo para pruebas: nunca contiene el texto plano.

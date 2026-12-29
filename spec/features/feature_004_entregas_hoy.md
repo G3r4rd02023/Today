@@ -9,7 +9,7 @@ Dar al emprendedor, al abrir la app, el conteo de entregas de hoy y la lista de 
   - `Today.API`: `GET /api/panel/hoy` (devuelve `entregasHoy` con conteo y lista).
   - Frontend: pantalla "Panel Principal (Hoy)" con tarjeta de entregas, tarjeta de total por cobrar (feature_005) y lista del día.
 - **Decisiones de diseño:**
-  - "Hoy" se calcula en la zona horaria de la tienda (decisión pendiente en `stack.md`).
+  - "Hoy" se calcula en la zona horaria configurada en la tienda. La zona se persiste como identificador IANA (`TimeZoneId`); los instantes se guardan en UTC y `fecha_entrega` se compara con la fecha local de esa zona. Las tiendas nuevas usan `TODAY_DEFAULT_TIME_ZONE_ID`, cuyo valor predeterminado es `America/Mexico_City`.
   - La lista incluye pedidos `Pendiente` y `Pagado` con `fecha_entrega` = hoy; los `Entregado` aparecen atenuados o al final.
   - Indicador visual: `Pagado` (verde) o `Pendiente de cobro` (ámbar).
 - **Lógica de negocio:**
@@ -17,12 +17,12 @@ Dar al emprendedor, al abrir la app, el conteo de entregas de hoy y la lista de 
   - Ordenar por estado de cobro (pendientes primero) y luego por cliente.
 
 ## 3. Plan de implementación
-1. Resolver la decisión de zona horaria y registrarla.
-2. Implementar `IReloj` y la consulta de pedidos del día en Application/Infrastructure.
-3. Exponer `GET /api/panel/hoy` en Today.API.
-4. Construir el panel con tarjeta de conteo, lista del día y acceso directo a "Nuevo pedido".
-5. Conectar el botón "Entregado" al cambio de estado.
-6. Pruebas del cálculo de "hoy" con distintas zonas horarias.
+1. [x] Resolver la decisión de zona horaria y registrarla.
+2. [x] Implementar `IReloj` y la consulta de pedidos del día en Application/Infrastructure.
+3. [x] Exponer `GET /api/panel/hoy` en Today.API.
+4. [x] Construir el panel con tarjeta de conteo, lista del día y acceso directo a "Nuevo pedido".
+5. [x] Conectar el botón "Entregado" al cambio de estado.
+6. [x] Pruebas del cálculo de "hoy" con distintas zonas horarias.
 
 ## 4. Criterios de aceptación
 - [ ] La tarjeta muestra el número de pedidos con entrega programada para hoy (`N pedidos`).

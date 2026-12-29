@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Today.Application.Abstracciones;
+using Today.Application.Cobros;
 using Today.Domain.Pedidos;
 using Today.Domain.Tiendas;
 using Today.Domain.Usuarios;
@@ -446,5 +447,43 @@ public class PedidoRepositoryTests
         var conservado = Assert.Single(await repositorio.ListarHistorialAsync(pedido.Id, default));
         Assert.Equal(cambio.Id, conservado.Id);
         Assert.Equal(EstadoPedido.Pagado, conservado.EstadoNuevo);
+    }
+
+    [Fact]
+    public async Task Obtener_resumen_de_pendientes_suma_y_cuenta_solo_la_tienda_y_estado_correctos()
+    {
+        using var factory = new ApiFactory();
+        var escenario = await SembrarEscenarioAsync(factory);
+
+        using var scope = factory.Services.CreateScope();
+        var repositorio = scope.ServiceProvider.GetRequiredService<IPedidoRepository>();
+        var resumen = await repositorio.ObtenerResumenPendientesAsync(escenario.TiendaA.Id, default);
+
+        Assert.Equal(500m, resumen.Total);
+        Assert.Equal(2, resumen.Cantidad);
+    }
+
+    [Fact]
+    public async Task Listar_pendientes_ordena_por_antiguedad_y_por_entrega()
+    {
+        using var factory = new ApiFactory();
+        var escenario = await SembrarEscenarioAsync(factory);
+
+        using var scope = factory.Services.CreateScope();
+        var repositorio = scope.ServiceProvider.GetRequiredService<IPedidoRepository>();
+
+        var porAntiguedad = await repositorio.ListarPendientesAsync(
+            escenario.TiendaA.Id,
+            OrdenCobrosPendientes.Antiguedad,
+            default);
+        var porEntrega = await repositorio.ListarPendientesAsync(
+            escenario.TiendaA.Id,
+            OrdenCobrosPendientes.Entrega,
+            default);
+
+        Assert.Equal(new[] { escenario.P1.Id, escenario.P4.Id }, Ids(porAntiguedad));
+        Assert.Equal(new[] { escenario.P1.Id, escenario.P4.Id }, Ids(porEntrega));
+        Assert.DoesNotContain(escenario.Eliminado.Id, porAntiguedad.Select(p => p.Id));
+        Assert.DoesNotContain(escenario.Ajeno.Id, porAntiguedad.Select(p => p.Id));
     }
 }

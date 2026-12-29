@@ -34,6 +34,11 @@ public class TiendaConfiguration : IEntityTypeConfiguration<Tienda>
         builder.Property(t => t.Rubro)
             .HasMaxLength(Tienda.LongitudMaximaRubro);
 
+        builder.Property(t => t.ZonaHorariaId)
+            .HasMaxLength(100)
+            .IsRequired()
+            .HasDefaultValue(Tienda.ZonaHorariaPorDefecto);
+
         // Un usuario tiene como máximo una tienda en el MVP.
         builder.HasOne<Usuario>()
             .WithOne()

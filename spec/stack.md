@@ -52,6 +52,7 @@ Frontend: carpeta `Today.Web/` (React + TypeScript, Vite, Tailwind CSS v4, React
 | Proveedor de correo para recuperación | SMTP propio con MailKit; servidor configurable por entorno | feature_001 |
 | Moneda de la tienda | Una moneda por tienda (L, MXN, USD). Cambiable sólo mientras la tienda no tenga pedidos; con el primer pedido queda fijada | feature_002 |
 | Rubro de la tienda | Texto libre opcional (hasta 80 caracteres); sin lista fija en el MVP | feature_002 |
+| Zona horaria de la tienda | "Hoy" se calcula en la zona horaria configurada en cada tienda. Se persiste como identificador IANA (`TimeZoneId`), mientras los instantes se siguen guardando en UTC. Las fechas de entrega (`DateOnly`) se comparan con la fecha local de esa zona. En tiendas nuevas se usa `TODAY_DEFAULT_TIME_ZONE_ID`, con `America/Mexico_City` como valor predeterminado si no está configurada | feature_004 |
 
 ## Decisiones pendientes
 Cada una se resuelve en la feature indicada y se registra aquí.
@@ -59,4 +60,3 @@ Cada una se resuelve en la feature indicada y se registra aquí.
 |---|---|---|
 | Servidor SMTP de producción | Gmail, Brevo, Outlook, dominio propio | feature_001 (antes de desplegar) |
 | Librería para leer Excel/CSV | ClosedXML, ExcelDataReader, parser CSV propio | feature_006 |
-| Zona horaria para "hoy" | Zona de la tienda vs. zona del servidor | feature_004 |

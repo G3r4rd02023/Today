@@ -21,23 +21,23 @@ Mostrar cuánto dinero está por cobrar, listar los pedidos pendientes de pago o
   - Marcar como `Pagado` registra historial (feature_003).
 
 ## 3. Plan de implementación
-1. Implementar consultas de resumen y listado de pendientes en Application/Infrastructure.
-2. Implementar `IMensajeCobroBuilder` con la plantilla y escape correcto para URL.
-3. Exponer endpoints de cobros en Today.API.
-4. Construir tarjeta de total en el panel y la vista "Pendientes de Cobro" con orden y acciones.
-5. Implementar botón "Cobrar por WhatsApp" con mensaje editable en un diálogo, que abre `wa.me`.
-6. Conectar "Marcar pagado" al cambio de estado.
-7. Pruebas del total, del orden y del mensaje generado.
+1. [x] Implementar consultas de resumen y listado de pendientes en Application/Infrastructure.
+2. [x] Implementar `IMensajeCobroBuilder` con la plantilla y escape correcto para URL.
+3. [x] Exponer endpoints de cobros en Today.API.
+4. [x] Construir tarjeta de total en el panel y la vista "Pendientes de Cobro" con orden y acciones.
+5. [x] Implementar botón "Cobrar por WhatsApp" con mensaje editable en un diálogo, que abre `wa.me`.
+6. [x] Conectar "Marcar pagado" al cambio de estado.
+7. [x] Pruebas del total, del orden y del mensaje generado.
 
 ## 4. Criterios de aceptación
-- [ ] La tarjeta del panel muestra el total por cobrar y el número de pedidos pendientes de pago.
-- [ ] La vista de pendientes lista sólo pedidos en estado `Pendiente`, ordenados por antigüedad o fecha de entrega.
-- [ ] "Cobrar por WhatsApp" abre `wa.me/<teléfono>` con el mensaje prellenado con cliente, tienda, monto y fecha.
-- [ ] El mensaje puede editarse antes de enviarse.
-- [ ] "Marcar pagado" cambia el estado a `Pagado`, actualiza el total y deja registro en el historial.
-- [ ] Con caracteres especiales o acentos en el nombre, el enlace de WhatsApp abre el mensaje correctamente.
-- [ ] Con cero pendientes, la tarjeta muestra `$ 0` y un mensaje de estado vacío.
-- [ ] Un usuario sólo ve cobros de su tienda.
+- [x] La tarjeta del panel muestra el total por cobrar y el número de pedidos pendientes de pago. *(Panel Hoy y vista de cobros consumen `/api/cobros/resumen`.)*
+- [x] La vista de pendientes lista sólo pedidos en estado `Pendiente`, ordenados por antigüedad o fecha de entrega. *(Selector de orden conectado a `/api/cobros/pendientes`.)*
+- [x] "Cobrar por WhatsApp" abre `wa.me/<teléfono>` con el mensaje prellenado con cliente, tienda, monto y fecha. *(Diálogo editable con enlace codificado.)*
+- [x] El mensaje puede editarse antes de enviarse. *(Textarea dentro del diálogo.)*
+- [x] "Marcar pagado" cambia el estado a `Pagado`, actualiza el total y deja registro en el historial. *(PATCH de estado y actualización optimista tras respuesta.)*
+- [x] Con caracteres especiales o acentos en el nombre, el enlace de WhatsApp abre el mensaje correctamente. *(`encodeURIComponent` y pruebas del builder.)*
+- [x] Con cero pendientes, la tarjeta muestra `$ 0` y un mensaje de estado vacío. *(Tarjeta y estado vacío de la vista.)*
+- [x] Un usuario sólo ve cobros de su tienda. *(Aislamiento por `TiendaId` y pruebas de API/repositorio.)*
 
 ## 5. Fuera de alcance
 - Integración con la API de WhatsApp Business (envío automático).

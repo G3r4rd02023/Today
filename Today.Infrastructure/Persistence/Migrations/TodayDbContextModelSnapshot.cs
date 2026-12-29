@@ -17,7 +17,7 @@ partial class TodayDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228230821_Pedidos";
+    public override string LastMigrationId => "20261229021741_AgregarZonaHorariaTienda";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -146,6 +146,13 @@ partial class TodayDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<Guid>("UsuarioId")
                     .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ZonaHorariaId")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)")
+                    .HasDefaultValue("America/Mexico_City");
 
                 b.ComplexProperty(typeof(Dictionary<string, object>), "TelefonoWhatsapp", "Today.Domain.Tiendas.Tienda.TelefonoWhatsapp#Telefono", b1 =>
                     {

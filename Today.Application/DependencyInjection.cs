@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using Today.Application.Cobros.ObtenerCobrosPendientes;
+using Today.Application.Cobros.ObtenerResumenCobros;
 using Today.Application.Auth.IniciarSesion;
 using Today.Application.Auth.RegistrarUsuario;
 using Today.Application.Auth.RestablecerContrasena;
@@ -9,6 +11,7 @@ using Today.Application.Pedidos.CrearPedido;
 using Today.Application.Pedidos.EliminarPedido;
 using Today.Application.Pedidos.ListarPedidos;
 using Today.Application.Pedidos.ObtenerPedido;
+using Today.Application.Panel.ObtenerResumenHoy;
 using Today.Application.Tiendas.ActualizarTienda;
 using Today.Application.Tiendas.CrearTienda;
 using Today.Application.Tiendas.ObtenerTienda;
@@ -32,6 +35,9 @@ public static class DependencyInjection
         services.AddScoped<ActualizarPedidoCasoDeUso>();
         services.AddScoped<CambiarEstadoPedidoCasoDeUso>();
         services.AddScoped<EliminarPedidoCasoDeUso>();
+        services.AddScoped<ObtenerResumenHoyCasoDeUso>();
+        services.AddScoped<ObtenerCobrosPendientesCasoDeUso>();
+        services.AddScoped<ObtenerResumenCobrosCasoDeUso>();
 
         return services;
     }

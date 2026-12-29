@@ -1,4 +1,5 @@
 using Today.Domain.Pedidos;
+using Today.Application.Cobros;
 
 namespace Today.Application.Abstracciones;
 
@@ -16,6 +17,24 @@ public interface IPedidoRepository
 
     /// <summary>Historial de cambios de estado del pedido, ordenado por fecha ascendente.</summary>
     Task<IReadOnlyList<HistorialEstadoPedido>> ListarHistorialAsync(Guid pedidoId, CancellationToken ct);
+
+    /// <summary>
+    /// Lista los pedidos no eliminados de una tienda cuya fecha de entrega coincide con la fecha local indicada.
+    /// Ordena pendientes de cobro primero, después pagados y al final entregados; dentro de cada grupo ordena por cliente.
+    /// </summary>
+    Task<IReadOnlyList<Pedido>> ListarDelDiaAsync(
+        Guid tiendaId,
+        DateOnly fecha,
+        CancellationToken ct);
+
+    Task<(decimal Total, int Cantidad)> ObtenerResumenPendientesAsync(
+        Guid tiendaId,
+        CancellationToken ct);
+
+    Task<IReadOnlyList<Pedido>> ListarPendientesAsync(
+        Guid tiendaId,
+        OrdenCobrosPendientes orden,
+        CancellationToken ct);
 
     /// <summary>
     /// Lista pedidos no eliminados de la tienda que cumplen los filtros, ordenados por

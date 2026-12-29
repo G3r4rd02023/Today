@@ -8,6 +8,7 @@ public class Tienda
     public const int LongitudMinimaNombre = 2;
     public const int LongitudMaximaNombre = 80;
     public const int LongitudMaximaRubro = 80;
+    public const string ZonaHorariaPorDefecto = "America/Mexico_City";
 
     public Guid Id { get; private set; }
     public Guid UsuarioId { get; private set; }
@@ -15,6 +16,7 @@ public class Tienda
     public Moneda Moneda { get; private set; }
     public Telefono TelefonoWhatsapp { get; private set; } = null!;
     public string? Rubro { get; private set; }
+    public string ZonaHorariaId { get; private set; } = ZonaHorariaPorDefecto;
 
     private Tienda()
     {
@@ -25,7 +27,8 @@ public class Tienda
         string? nombre,
         Moneda moneda,
         string? telefonoWhatsapp,
-        string? rubro)
+        string? rubro,
+        string? zonaHorariaId = null)
     {
         if (usuarioId == Guid.Empty)
         {
@@ -45,7 +48,13 @@ public class Tienda
             Moneda = moneda,
             TelefonoWhatsapp = Telefono.Crear(telefonoWhatsapp),
             Rubro = ValidarRubro(rubro),
+            ZonaHorariaId = ValidarZonaHoraria(zonaHorariaId),
         };
+    }
+
+    public void CambiarZonaHoraria(string? zonaHorariaId)
+    {
+        ZonaHorariaId = ValidarZonaHoraria(zonaHorariaId);
     }
 
     public void ActualizarDatos(string? nombre, string? telefonoWhatsapp, string? rubro)
@@ -95,5 +104,11 @@ public class Tienda
         }
 
         return limpio.Length == 0 ? null : limpio;
+    }
+
+    private static string ValidarZonaHoraria(string? zonaHorariaId)
+    {
+        var limpio = zonaHorariaId?.Trim();
+        return string.IsNullOrWhiteSpace(limpio) ? ZonaHorariaPorDefecto : limpio;
     }
 }

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Today.Application.Abstracciones;
+using Today.Application.Cobros;
 using Today.Domain.Pedidos;
 
 namespace Today.Infrastructure.Persistence.Repositorios;
@@ -30,6 +31,70 @@ public sealed class PedidoRepository(TodayDbContext contexto) : IPedidoRepositor
             .OrderBy(h => h.Fecha)
             .ThenBy(h => h.Id)
             .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<Pedido>> ListarDelDiaAsync(
+        Guid tiendaId,
+        DateOnly fecha,
+        CancellationToken ct) =>
+        await contexto.Pedidos
+            .AsNoTracking()
+            .Where(p => p.TiendaId == tiendaId
+                && p.FechaEntrega == fecha
+                && p.EliminadoEn == null)
+            .OrderBy(p => p.Estado == EstadoPedido.Pendiente
+                ? 0
+                : p.Estado == EstadoPedido.Pagado
+                    ? 1
+                    : 2)
+            .ThenBy(p => p.ClienteNombre)
+            .ThenBy(p => p.Id)
+            .ToListAsync(ct);
+
+    public async Task<(decimal Total, int Cantidad)> ObtenerResumenPendientesAsync(
+        Guid tiendaId,
+        CancellationToken ct)
+    {
+        var resumen = await contexto.Pedidos
+            .AsNoTracking()
+            .Where(p => p.TiendaId == tiendaId
+                && p.Estado == EstadoPedido.Pendiente
+                && p.EliminadoEn == null)
+            .GroupBy(_ => 1)
+            .Select(g => new
+            {
+                Total = g.Sum(p => p.Monto),
+                Cantidad = g.Count(),
+            })
+            .FirstOrDefaultAsync(ct);
+
+        return resumen is null ? (0m, 0) : (resumen.Total, resumen.Cantidad);
+    }
+
+    public async Task<IReadOnlyList<Pedido>> ListarPendientesAsync(
+        Guid tiendaId,
+        OrdenCobrosPendientes orden,
+        CancellationToken ct)
+    {
+        var consulta = contexto.Pedidos
+            .AsNoTracking()
+            .Where(p => p.TiendaId == tiendaId
+                && p.Estado == EstadoPedido.Pendiente
+                && p.EliminadoEn == null);
+
+        return orden switch
+        {
+            OrdenCobrosPendientes.Antiguedad => await consulta
+                .OrderBy(p => p.CreadoEn)
+                .ThenBy(p => p.Id)
+                .ToListAsync(ct),
+            OrdenCobrosPendientes.Entrega => await consulta
+                .OrderBy(p => p.FechaEntrega)
+                .ThenBy(p => p.CreadoEn)
+                .ThenBy(p => p.Id)
+                .ToListAsync(ct),
+            _ => throw new ArgumentOutOfRangeException(nameof(orden), orden, "El orden de cobros no es válido."),
+        };
+    }
 
     public async Task<(IReadOnlyList<Pedido> Pedidos, int Total)> ListarAsync(
         Guid tiendaId,
