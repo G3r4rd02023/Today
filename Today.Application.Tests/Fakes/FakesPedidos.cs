@@ -32,6 +32,12 @@ public sealed class FakePedidoRepository : IPedidoRepository
         return Task.CompletedTask;
     }
 
+    public Task AgregarTodosAsync(IReadOnlyCollection<Pedido> pedidos, CancellationToken ct)
+    {
+        Pedidos.AddRange(pedidos);
+        return Task.CompletedTask;
+    }
+
     public Task AgregarHistorialAsync(HistorialEstadoPedido historial, CancellationToken ct)
     {
         Historiales.Add(historial);

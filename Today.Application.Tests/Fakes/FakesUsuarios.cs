@@ -40,11 +40,20 @@ public sealed class FakeTokenRecuperacionRepository : ITokenRecuperacionReposito
 public sealed class FakeUnitOfWork : IUnitOfWork
 {
     public int GuardadoCount { get; private set; }
+    public int TransaccionCount { get; private set; }
 
     public Task GuardarCambiosAsync(CancellationToken ct)
     {
         GuardadoCount++;
         return Task.CompletedTask;
+    }
+
+    public Task EjecutarEnTransaccionAsync(
+        Func<CancellationToken, Task> operacion,
+        CancellationToken ct)
+    {
+        TransaccionCount++;
+        return operacion(ct);
     }
 }
 

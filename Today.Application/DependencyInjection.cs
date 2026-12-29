@@ -1,6 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Today.Application.Cobros.ObtenerCobrosPendientes;
 using Today.Application.Cobros.ObtenerResumenCobros;
+using Today.Application.Importacion.DescargarPlantillaImportacion;
+using Today.Application.Importacion.ConfirmarImportacion;
 using Today.Application.Auth.IniciarSesion;
 using Today.Application.Auth.RegistrarUsuario;
 using Today.Application.Auth.RestablecerContrasena;
@@ -38,6 +40,8 @@ public static class DependencyInjection
         services.AddScoped<ObtenerResumenHoyCasoDeUso>();
         services.AddScoped<ObtenerCobrosPendientesCasoDeUso>();
         services.AddScoped<ObtenerResumenCobrosCasoDeUso>();
+        services.AddSingleton<DescargarPlantillaImportacionCasoDeUso>();
+        services.AddScoped<ConfirmarImportacionCasoDeUso>();
 
         return services;
     }

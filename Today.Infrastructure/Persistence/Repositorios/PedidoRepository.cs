@@ -19,6 +19,13 @@ public sealed class PedidoRepository(TodayDbContext contexto) : IPedidoRepositor
         await contexto.Pedidos.AddAsync(pedido, ct);
     }
 
+    public async Task AgregarTodosAsync(
+        IReadOnlyCollection<Pedido> pedidos,
+        CancellationToken ct)
+    {
+        await contexto.Pedidos.AddRangeAsync(pedidos, ct);
+    }
+
     public async Task AgregarHistorialAsync(HistorialEstadoPedido historial, CancellationToken ct)
     {
         await contexto.HistorialesEstadoPedido.AddAsync(historial, ct);

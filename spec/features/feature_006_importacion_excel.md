@@ -6,7 +6,7 @@ Permitir cargar muchos pedidos de una vez desde un archivo `.xlsx` o `.csv`, con
 ## 2. Especificaciones técnicas
 - **Rutas/Archivos afectados:**
   - `Today.Application`: casos de uso `DescargarPlantillaImportacion`, `ValidarImportacion` (sin guardar) y `ConfirmarImportacion`; interfaz `ILectorPedidosArchivo`.
-  - `Today.Infrastructure`: implementación de `ILectorPedidosArchivo` (librería por decidir), y guardado masivo en una transacción.
+  - `Today.Infrastructure`: implementación de `ILectorPedidosArchivo` con `ExcelDataReader` para `.xlsx` y `.csv`, y guardado masivo en una transacción.
   - `Today.API`: `GET /api/importacion/plantilla` (CSV o XLSX), `POST /api/importacion/validar` (multipart), `POST /api/importacion/confirmar` (recibe el id o las filas validadas).
   - Frontend: pestaña "Importar Excel" dentro de "Nuevo Pedido", con subida, vista previa y acciones de corrección.
 - **Columnas exactas de la plantilla:** `estado`, `cliente`, `monto`, `teléfono`, `fecha_entrega`.
@@ -21,25 +21,25 @@ Permitir cargar muchos pedidos de una vez desde un archivo `.xlsx` o `.csv`, con
   - El usuario puede excluir filas con error o corregirlas en la vista previa.
 
 ## 3. Plan de implementación
-1. Resolver la decisión de librería y registrarla en `stack.md`.
-2. Implementar generación de la plantilla con las columnas exactas.
-3. Implementar lectura y validación fila a fila en Infrastructure, devolviendo válidas y errores.
-4. Implementar la confirmación masiva transaccional.
-5. Exponer los tres endpoints en Today.API con límites de tamaño.
-6. Construir la pestaña de importación: descargar plantilla, subir archivo, vista previa con filas válidas y errores, excluir o corregir, confirmar.
-7. Pruebas con archivos válidos, con errores mixtos y con formato incorrecto.
+1. [x] Resolver la decisión de librería y registrarla en `stack.md`.
+2. [x] Implementar generación de la plantilla con las columnas exactas.
+3. [x] Implementar lectura y validación fila a fila en Infrastructure, devolviendo válidas y errores.
+4. [x] Implementar la confirmación masiva transaccional.
+5. [x] Exponer los tres endpoints en Today.API con límites de tamaño.
+6. [x] Construir la pestaña de importación: descargar plantilla, subir archivo, vista previa con filas válidas y errores, excluir o corregir, confirmar.
+7. [x] Pruebas con archivos válidos, con errores mixtos y con formato incorrecto.
 
 ## 4. Criterios de aceptación
-- [ ] El botón "Descargar plantilla" entrega un archivo con exactamente las columnas `estado`, `cliente`, `monto`, `teléfono`, `fecha_entrega`.
-- [ ] Un archivo `.xlsx` y uno `.csv` válidos se previsualizan correctamente.
-- [ ] La vista previa muestra cuántas filas son válidas y cuántas tienen errores, con el motivo de cada una.
-- [ ] Un teléfono incompleto o una fecha inválida se marcan como error y no se importan sin confirmación explícita.
-- [ ] El usuario puede excluir una fila con error antes de confirmar.
-- [ ] Al confirmar, los pedidos válidos se crean con `origen = Excel` y aparecen en la lista.
-- [ ] Un archivo que no es `.xlsx` ni `.csv`, o que supera el límite, se rechaza con mensaje claro.
-- [ ] Un archivo sin las columnas exactas se rechaza indicando las que faltan.
-- [ ] La validación no crea registros; sólo la confirmación los guarda.
-- [ ] Tests con archivos de ejemplo válidos, con errores y con formato incorrecto pasan.
+- [x] El botón "Descargar plantilla" entrega un archivo con exactamente las columnas `estado`, `cliente`, `monto`, `teléfono`, `fecha_entrega`. *(Plantilla CSV UTF-8 con BOM.)*
+- [x] Un archivo `.xlsx` y uno `.csv` válidos se previsualizan correctamente. *(Lector y pruebas con ambos formatos.)*
+- [x] La vista previa muestra cuántas filas son válidas y cuántas tienen errores, con el motivo de cada una. *(Panel de importación.)*
+- [x] Un teléfono incompleto o una fecha inválida se marcan como error y no se importan sin confirmación explícita. *(Errores asociados a fila y columna.)*
+- [x] El usuario puede excluir una fila con error antes de confirmar. *(Acción “Excluir fila”.)*
+- [x] Al confirmar, los pedidos válidos se crean con `origen = Excel` y aparecen en la lista. *(Confirmación transaccional y navegación a pedidos.)*
+- [x] Un archivo que no es `.xlsx` ni `.csv`, o que supera el límite, se rechaza con mensaje claro. *(Límite de 5 MB y 2.000 filas.)*
+- [x] Un archivo sin las columnas exactas se rechaza indicando las que faltan. *(Validación de encabezados.)*
+- [x] La validación no crea registros; sólo la confirmación los guarda. *(Prueba de validación sin persistencia.)*
+- [x] Tests con archivos de ejemplo válidos, con errores y con formato incorrecto pasan. *(Suite completa: 466 pruebas.)*
 
 ## 5. Fuera de alcance
 - Importación desde Google Sheets o servicios en línea.

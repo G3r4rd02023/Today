@@ -53,10 +53,10 @@ Frontend: carpeta `Today.Web/` (React + TypeScript, Vite, Tailwind CSS v4, React
 | Moneda de la tienda | Una moneda por tienda (L, MXN, USD). Cambiable sólo mientras la tienda no tenga pedidos; con el primer pedido queda fijada | feature_002 |
 | Rubro de la tienda | Texto libre opcional (hasta 80 caracteres); sin lista fija en el MVP | feature_002 |
 | Zona horaria de la tienda | "Hoy" se calcula en la zona horaria configurada en cada tienda. Se persiste como identificador IANA (`TimeZoneId`), mientras los instantes se siguen guardando en UTC. Las fechas de entrega (`DateOnly`) se comparan con la fecha local de esa zona. En tiendas nuevas se usa `TODAY_DEFAULT_TIME_ZONE_ID`, con `America/Mexico_City` como valor predeterminado si no está configurada | feature_004 |
+| Lectura de Excel/CSV | `ExcelDataReader` para leer `.xlsx` y `.csv` fila a fila, sin usar `DataSet`; la validación de columnas, tipos y reglas de negocio queda en la aplicación. Se añade `System.Text.Encoding.CodePages` para soportar las codificaciones de CSV. Límite del MVP: 5 MB y 2.000 filas | feature_006 |
 
 ## Decisiones pendientes
 Cada una se resuelve en la feature indicada y se registra aquí.
 | Tema | Opciones | Feature |
 |---|---|---|
 | Servidor SMTP de producción | Gmail, Brevo, Outlook, dominio propio | feature_001 (antes de desplegar) |
-| Librería para leer Excel/CSV | ClosedXML, ExcelDataReader, parser CSV propio | feature_006 |

@@ -21,7 +21,9 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   const sesion = leerSesion()
   const headers = new Headers(init.headers)
 
-  headers.set('Content-Type', 'application/json')
+  if (!(init.body instanceof FormData)) {
+    headers.set('Content-Type', 'application/json')
+  }
 
   if (sesion) {
     headers.set('Authorization', `Bearer ${sesion.token}`)
@@ -45,6 +47,28 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   }
 
   return JSON.parse(texto) as T
+}
+
+export async function apiDownload(path: string): Promise<Blob> {
+  const sesion = leerSesion()
+  const headers = new Headers()
+
+  if (sesion) {
+    headers.set('Authorization', `Bearer ${sesion.token}`)
+  }
+
+  const response = await fetch(`/api${path}`, { headers })
+
+  if (!response.ok) {
+    if (response.status === 401 && sesion) {
+      borrarSesion()
+      window.location.assign('/login')
+    }
+
+    throw new ApiError(response.status, await leerMensajeDeRespuesta(response))
+  }
+
+  return response.blob()
 }
 
 async function leerMensajeDeRespuesta(response: Response): Promise<string> {

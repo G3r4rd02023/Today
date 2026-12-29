@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Today.Application.Abstracciones;
 using Today.Infrastructure.Correo;
 using Today.Infrastructure.Mensajes;
+using Today.Infrastructure.Importacion;
 using Today.Infrastructure.Persistence;
 using Today.Infrastructure.Persistence.Repositorios;
 using Today.Infrastructure.Seguridad;
@@ -29,6 +30,7 @@ public static class DependencyInjection
         services.AddSingleton<IGeneradorTokenRecuperacion, GeneradorTokenRecuperacion>();
         services.AddScoped<IEmailSender, SmtpEmailSender>();
         services.AddSingleton<IMensajeCobroBuilder, MensajeCobroBuilder>();
+        services.AddScoped<ILectorPedidosArchivo, LectorPedidosArchivo>();
 
         services.AddOptions<SmtpOpciones>()
             .Bind(configuration.GetSection(SmtpOpciones.Seccion));

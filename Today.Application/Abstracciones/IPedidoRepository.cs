@@ -13,6 +13,8 @@ public interface IPedidoRepository
 
     Task AgregarAsync(Pedido pedido, CancellationToken ct);
 
+    Task AgregarTodosAsync(IReadOnlyCollection<Pedido> pedidos, CancellationToken ct);
+
     Task AgregarHistorialAsync(HistorialEstadoPedido historial, CancellationToken ct);
 
     /// <summary>Historial de cambios de estado del pedido, ordenado por fecha ascendente.</summary>
